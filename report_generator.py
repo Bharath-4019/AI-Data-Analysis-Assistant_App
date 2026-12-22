@@ -1,132 +1,123 @@
+
+import os
+from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
     Spacer,
-    Image
+    Table,
+    TableStyle
 )
-
 from reportlab.lib.styles import getSampleStyleSheet
-
+from reportlab.lib import colors
 
 
 def generate_report(
-        total,
-        average,
-        best_product,
-        best_sales,
-        monthly_sales,
-        ai_response
+    total,
+    average,
+    best_product,
+    best_sales,
+    monthly_sales,
+    ai_response
 ):
 
+    os.makedirs("reports", exist_ok=True)
 
-    file_name = "AI_Business_Report.pdf"
-
+    report_path = "reports/sales_report.pdf"
 
     doc = SimpleDocTemplate(
-        file_name
+        report_path,
+        pagesize=A4
     )
-
 
     styles = getSampleStyleSheet()
 
-
     content = []
 
-
-    title = Paragraph(
-        "AI Business Analysis Report",
-        styles["Title"]
-    )
-
-    content.append(title)
-
-    content.append(Spacer(1,20))
-
-
-
+    # Report title
     content.append(
         Paragraph(
-            f"""
-            <b>Total Sales:</b> ₹{total}<br/>
-            <b>Average Sales:</b> ₹{average}<br/>
-            <b>Best Product:</b> {best_product}<br/>
-            <b>Best Product Sales:</b> ₹{best_sales}
-            """,
-            styles["BodyText"]
+            "AI Data Analysis Assistant - Sales Report",
+            styles["Title"]
         )
     )
 
+    content.append(Spacer(1, 20))
 
+    # Sales summary
     content.append(
-        Spacer(1,20)
+        Paragraph("Sales Summary", styles["Heading2"])
     )
 
+    summary_data = [
+        ["Metric", "Value"],
+        ["Total Sales", str(total)],
+        ["Average Sales", str(average)],
+        ["Best Product / Category", str(best_product)],
+        ["Best Product Sales", str(best_sales)]
+    ]
 
+    table = Table(summary_data)
+
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+        ("PADDING", (0, 0), (-1, -1), 8)
+    ]))
+
+    content.append(table)
+
+    content.append(Spacer(1, 20))
+
+    # Monthly sales
     content.append(
-        Paragraph(
-            "Monthly Sales",
-            styles["Heading2"]
-        )
+        Paragraph("Monthly Sales", styles["Heading2"])
     )
 
+    if hasattr(monthly_sales, "items"):
 
-    for month, sales in monthly_sales.items():
+        for month, sales in monthly_sales.items():
+
+            content.append(
+                Paragraph(
+                    f"{month}: {sales}",
+                    styles["Normal"]
+                )
+            )
+
+    else:
 
         content.append(
             Paragraph(
-                f"{month}: ₹{sales}",
-                styles["BodyText"]
+                "Monthly sales data is unavailable.",
+                styles["Normal"]
             )
         )
 
+    content.append(Spacer(1, 20))
 
+    # AI insights
     content.append(
-        Spacer(1,20)
+        Paragraph("AI Business Insights", styles["Heading2"])
     )
 
+    ai_text = str(ai_response)
 
-    content.append(
-        Paragraph(
-            "AI Business Insights",
-            styles["Heading2"]
-        )
-    )
+    for line in ai_text.split("\n"):
 
+        if line.strip():
 
-    content.append(
-        Paragraph(
-            ai_response.replace("\n","<br/>"),
-            styles["BodyText"]
-        )
-    )
+            content.append(
+                Paragraph(
+                    line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"),
+                    styles["Normal"]
+                )
+            )
 
+            content.append(Spacer(1, 5))
 
-    content.append(
-        Spacer(1,20)
-    )
-
-
-    # Add charts
-
-    content.append(
-        Image(
-            "charts/product_sales.png",
-            width=300,
-            height=200
-        )
-    )
-
-
-    content.append(
-        Image(
-            "charts/monthly_sales.png",
-            width=300,
-            height=200
-        )
-    )
-
-
+    # Generate PDF
     doc.build(content)
 
-
-    return file_name
+    return report_path
