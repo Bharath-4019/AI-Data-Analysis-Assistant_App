@@ -1,37 +1,152 @@
-import os
 import matplotlib.pyplot as plt
+import pandas as pd
+import os
 
-# Automatically create charts folder if it doesn't exist
+
+# Create charts folder if not exists
 os.makedirs("charts", exist_ok=True)
 
 
+
+def get_numeric_column(data):
+
+    numeric_columns = data.select_dtypes(
+        include="number"
+    ).columns
+
+    if len(numeric_columns) == 0:
+        return None
+
+    return numeric_columns[0]
+
+
+
 def product_sales_chart(data):
-    product_sales = data.groupby("Product")["Sales"].sum()
 
-    plt.figure(figsize=(8, 5))
-    product_sales.plot(kind="bar")
+    numeric_column = get_numeric_column(data)
 
-    plt.title("Sales by Product")
-    plt.xlabel("Product")
-    plt.ylabel("Sales")
+    if numeric_column is None:
+        return False
+
+
+    text_columns = data.select_dtypes(
+        include="object"
+    ).columns
+
+
+    if len(text_columns) == 0:
+        return False
+
+
+    product_column = text_columns[0]
+
+
+    sales = (
+        data.groupby(product_column)[numeric_column]
+        .sum()
+    )
+
+
+    plt.figure(figsize=(6,4))
+
+    sales.plot(kind="bar")
+
+
+    plt.title("Sales By Product")
+
+    plt.xlabel(product_column)
+
+    plt.ylabel(numeric_column)
+
+
     plt.tight_layout()
 
-    os.makedirs("charts", exist_ok=True)
-    plt.savefig("charts/product_sales.png")
+
+    plt.savefig(
+        "charts/product_sales.png"
+    )
+
+
     plt.close()
+
+
+    return True
+
+
+
 
 
 def monthly_sales_chart(data):
-    monthly_sales = data.groupby("Month")["Sales"].sum()
 
-    plt.figure(figsize=(8, 5))
-    monthly_sales.plot(kind="line", marker="o")
+    numeric_column = get_numeric_column(data)
 
-    plt.title("Monthly Sales")
+    if numeric_column is None:
+        return False
+
+
+
+    # If Month column exists
+    if "Month" in data.columns:
+
+        sales = (
+            data.groupby("Month")[numeric_column]
+            .sum()
+        )
+
+
+    else:
+
+        date_columns = data.select_dtypes(
+            include="datetime"
+        ).columns
+
+
+        if len(date_columns) == 0:
+            return False
+
+
+        date_column = date_columns[0]
+
+
+        data[date_column] = pd.to_datetime(
+            data[date_column]
+        )
+
+
+        sales = (
+            data.groupby(
+                data[date_column].dt.month
+            )[numeric_column]
+            .sum()
+        )
+
+
+
+    plt.figure(figsize=(6,4))
+
+
+    sales.plot(
+        kind="line",
+        marker="o"
+    )
+
+
+    plt.title("Monthly Sales Trend")
+
     plt.xlabel("Month")
-    plt.ylabel("Sales")
+
+    plt.ylabel(numeric_column)
+
+
     plt.tight_layout()
 
-    os.makedirs("charts", exist_ok=True)
-    plt.savefig("charts/monthly_sales.png")
+
+    plt.savefig(
+        "charts/monthly_sales.png"
+    )
+
+
     plt.close()
+
+
+    return True
