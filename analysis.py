@@ -68,7 +68,7 @@ def monthly_sales(data):
     numeric_column = get_numeric_column(data)
 
     if numeric_column is None:
-        return "No numeric column found"
+        return {}
 
 
     # Check date column
@@ -101,7 +101,7 @@ def monthly_sales(data):
         return data.groupby("Month")[numeric_column].sum()
 
 
-    return "No month/date column found"
+    return {}
 
 
 
