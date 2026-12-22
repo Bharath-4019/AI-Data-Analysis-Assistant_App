@@ -144,13 +144,13 @@ AI_Data_Analysis_Assistant/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/kirushni-22/AI-Data-Analysis-Assistant.git
+git clone https://github.com/Bharath-4019/AI-Data-Analysis-Assistant_App.git
 ```
 
 ### 2. Navigate to the project folder
 
 ```bash
-cd AI-Data-Analysis-Assistant
+cd AI-Data-Analysis-Assistant_App
 ```
 
 ### 3. Install dependencies
