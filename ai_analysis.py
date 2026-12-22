@@ -11,7 +11,7 @@ client = genai.Client(
 )
 
 
-def generate_ai_insight(data_summary):
+def generate_ai_insight(summary):
 
     prompt = f"""
 
