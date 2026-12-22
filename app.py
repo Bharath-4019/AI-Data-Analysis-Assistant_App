@@ -259,7 +259,7 @@ if uploaded_file:
 
                 data=file,
 
-                file_name="sales_report.pdf",
+                file_name=report,
 
                 mime="application/pdf"
 
